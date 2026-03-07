@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<index version="1" name="Colin Althaus">
+  <category name="Web Interfaces">
+    <reapack name="ReaSurface.www" type="webinterface" desc="ReaSurface - iPad-optimized fader controller for REAPER">
+      <metadata>
+        <description><![CDATA[ReaSurface is an iPad-optimized mixing surface for REAPER.
+Use with ReaSurface Connect (iPad app) or any web browser.]]></description>
+      </metadata>
+      <version name="0.1.0beta1" author="Colin Althaus" time="2026-03-06T16:10:23-08:00">
+        <source type="webinterface" file="reasurface.html">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface.html</source>
+        <source type="webinterface" file="reasurface-web/reasurface.html">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/reasurface.html</source>
+        <source type="webinterface" file="reasurface-web/css/bank-manager.css">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/css/bank-manager.css</source>
+        <source type="webinterface" file="reasurface-web/css/channel-strip.css">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/css/channel-strip.css</source>
+        <source type="webinterface" file="reasurface-web/css/controls.css">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/css/controls.css</source>
+        <source type="webinterface" file="reasurface-web/css/layout.css">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/css/layout.css</source>
+        <source type="webinterface" file="reasurface-web/css/variables.css">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/css/variables.css</source>
+        <source type="webinterface" file="reasurface-web/graphics/fader.svg">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/graphics/fader.svg</source>
+        <source type="webinterface" file="reasurface-web/js/app.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/app.js</source>
+        <source type="webinterface" file="reasurface-web/js/bank-manager.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/bank-manager.js</source>
+        <source type="webinterface" file="reasurface-web/js/banking.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/banking.js</source>
+        <source type="webinterface" file="reasurface-web/js/channel-strip.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/channel-strip.js</source>
+        <source type="webinterface" file="reasurface-web/js/comms.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/comms.js</source>
+        <source type="webinterface" file="reasurface-web/js/fader.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/fader.js</source>
+        <source type="webinterface" file="reasurface-web/js/main.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/main.js</source>
+        <source type="webinterface" file="reasurface-web/js/pan.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/pan.js</source>
+        <source type="webinterface" file="reasurface-web/js/settings.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/settings.js</source>
+        <source type="webinterface" file="reasurface-web/js/sof.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/sof.js</source>
+        <source type="webinterface" file="reasurface-web/js/state.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/state.js</source>
+        <source type="webinterface" file="reasurface-web/js/utils.js">https://github.com/colinalthaus/colinalthaus-reapack/raw/main/reasurface-web/js/utils.js</source>
+      </version>
+    </reapack>
+  </category>
+</index>
