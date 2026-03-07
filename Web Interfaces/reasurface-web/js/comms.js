@@ -7,10 +7,17 @@ var Comms = (function() {
   var TRACK_POLL_MS = 30;       // Phase 13: 30ms for maximum responsiveness (was 50ms)
   var AUTO_POLL_MS = 300;       // Phase 13: 300ms for automation mode (was 500ms)
   var NTRACK_POLL_MS = 500;     // Fast polling for track count + GUID changes
-  var ALL_TRACKS_POLL_MS = 2000; // Slow polling for full track data (solo state etc)
+  var ALL_TRACKS_POLL_MS = 5000; // Slow polling for full track data (solo state etc)
   var TRANSPORT_POLL_MS = 100;  // Phase 14: 100ms transport polling
   var SELECTION_POLL_MS = 250;   // Fast poll for follow-selection navigate
   var BANK_SAVE_DEBOUNCE_MS = 120;
+  var OFFLINE_TIMEOUT_MS = 1500;    // How long without a reply before marking offline
+  var GUID_POLL_MS = 10000;         // GUIDs rarely change
+  var FOLDER_DEPTH_POLL_MS = 10000; // Folder structure rarely changes
+  var FOLDER_COMPACT_VISIBLE_MS = 300;  // Visible folder tracks — fast for responsive UI
+  var FOLDER_COMPACT_ALL_MS = 5000;     // All folder tracks — slow background sync
+  var CHUNK_SIZE = 50;               // Max requests per chunk for batch fetches
+  var CHUNK_DELAY_MS = 80;           // Delay between chunks to let fader SETs interleave
 
   var PROJEXT_SECTION = 'reasurface';
   var PROJEXT_KEY_BANKS = 'banks';
@@ -54,6 +61,22 @@ var Comms = (function() {
   var _guidBatchChanged = false;     // any GUID actually changed in current batch?
   var _folderCompactPollActive = false;
   var _folderCompactReqName = null;
+  var _lastGuidFetchTime = 0;
+  var _lastFolderDepthFetchTime = -5000;  // offset so depths and GUIDs don't fire together
+  var _lastFolderCompactVisibleTime = 0;
+  var _lastFolderCompactAllTime = 0;
+  var _chunkTimers = [];                  // active chunk setTimeout IDs (cancelled on offline)
+
+  // --- Performance monitor ---
+  var _perfEnabled = false;
+  var _perfGaps = [];             // last N inter-reply gaps (ms)
+  var _perfLastReplyAt = 0;       // timestamp of previous reply
+  var _perfDropCount = 0;
+  var _perfReplyCount = 0;
+  var _perfStallCount = 0;        // gaps > 500ms
+  var _perfReportTimer = null;    // periodic health report
+  var _perfWindowGaps = [];       // gaps within current report window
+  var _perfReportIntervalMs = 5000; // report every 5s
 
   function init() {
     if (_initialized) return;
@@ -81,12 +104,29 @@ var Comms = (function() {
     // (matches reference app timing — responsive to cable pull / Reaper quit)
     setInterval(function() {
       var wasOnline = _isOnline;
-      if (_lastReplyTime && Date.now() - _lastReplyTime > 1200) {
+      if (_lastReplyTime && Date.now() - _lastReplyTime > OFFLINE_TIMEOUT_MS) {
         _isOnline = false;
       }
       if (wasOnline !== _isOnline) {
-        // Clear saved-banks cache on disconnect so reconnect re-sends
-        if (!_isOnline) _lastSavedBanksJson = null;
+        if (_perfEnabled) {
+          if (!_isOnline) {
+            _perfDropCount++;
+            console.warn('[Perf] OFFLINE — no reply for ' + OFFLINE_TIMEOUT_MS + 'ms (drop #' + _perfDropCount + ')');
+          } else {
+            console.log('[Perf] ONLINE — recovered');
+          }
+        }
+        if (!_isOnline) {
+          // Cancel in-flight chunk timers so they don't pile up
+          _cancelPendingChunks();
+          // Stagger metadata fetches on recovery so they don't all fire at once
+          var now = Date.now();
+          _lastGuidFetchTime = now;
+          _lastFolderDepthFetchTime = now - FOLDER_DEPTH_POLL_MS + 3000; // fire 3s after recovery
+          _lastFolderCompactAllTime = now - FOLDER_COMPACT_ALL_MS + 1000; // fire 1s after recovery
+          // Clear saved-banks cache on disconnect so reconnect re-sends
+          _lastSavedBanksJson = null;
+        }
         for (var i = 0; i < _statusCallbacks.length; i++) {
           _statusCallbacks[i](_isOnline);
         }
@@ -388,14 +428,36 @@ var Comms = (function() {
 
   // --- Batch metadata fetches ---
 
+  // Fast: only fetch compact state for folder tracks currently on screen
+  function fetchVisibleFolderCompact() {
+    var state = State.get();
+    var depths = state.trackFolderDepths;
+    var slots = state.visibleSlots;
+    var seen = {};
+    var reqs = [];
+    for (var i = 0; i < slots.length; i++) {
+      var idx = slots[i];
+      if (idx && !seen[idx] && depths[idx] >= 1) {
+        seen[idx] = true;
+        reqs.push('GET/TRACK/' + idx + '/I_FOLDERCOMPACT');
+      }
+    }
+    if (reqs.length > 0) wwr_req(reqs.join(';'));
+  }
+
+  // Slow: fetch all folder tracks (background sync for off-screen state)
   function fetchAllFolderCompact() {
-    var count = State.get().trackCount;
+    var state = State.get();
+    var count = state.trackCount;
     if (count <= 0) return;
+    var depths = state.trackFolderDepths;
     var reqs = [];
     for (var i = 1; i <= count; i++) {
-      reqs.push('GET/TRACK/' + i + '/I_FOLDERCOMPACT');
+      if (depths[i] >= 1) {
+        reqs.push('GET/TRACK/' + i + '/I_FOLDERCOMPACT');
+      }
     }
-    wwr_req(reqs.join(';'));
+    if (reqs.length > 0) _sendChunked(reqs);
   }
 
   function setFolderCompact(trackIndex, value) {
@@ -405,12 +467,41 @@ var Comms = (function() {
   function startFolderCompactPoll() {
     if (_folderCompactPollActive) return;
     _folderCompactPollActive = true;
-    // Poll at NTRACK rate — lightweight since it only fetches folder tracks
-    fetchAllFolderCompact();
+    fetchVisibleFolderCompact();
   }
 
   function stopFolderCompactPoll() {
     _folderCompactPollActive = false;
+  }
+
+  // Send requests in chunks of CHUNK_SIZE with CHUNK_DELAY_MS between each chunk.
+  // This prevents large batches (200-300+ requests) from blocking REAPER's
+  // single-threaded web server for seconds, allowing fader SETs to interleave.
+  function _sendChunked(reqs) {
+    if (reqs.length <= CHUNK_SIZE) {
+      wwr_req(reqs.join(';'));
+      return;
+    }
+    var i = 0;
+    function sendNext() {
+      if (i >= reqs.length) return;
+      if (!_isOnline && i > 0) return; // abort remaining chunks if we went offline
+      var chunk = reqs.slice(i, i + CHUNK_SIZE);
+      wwr_req(chunk.join(';'));
+      i += CHUNK_SIZE;
+      if (i < reqs.length) {
+        var tid = setTimeout(sendNext, CHUNK_DELAY_MS);
+        _chunkTimers.push(tid);
+      }
+    }
+    sendNext();
+  }
+
+  function _cancelPendingChunks() {
+    for (var i = 0; i < _chunkTimers.length; i++) {
+      clearTimeout(_chunkTimers[i]);
+    }
+    _chunkTimers = [];
   }
 
   function fetchAllFolderDepths() {
@@ -420,7 +511,7 @@ var Comms = (function() {
     for (var i = 1; i <= count; i++) {
       reqs.push('GET/TRACK/' + i + '/I_FOLDERDEPTH');
     }
-    wwr_req(reqs.join(';'));
+    _sendChunked(reqs);
   }
 
   function fetchAllGuids() {
@@ -430,7 +521,7 @@ var Comms = (function() {
     for (var i = 1; i <= count; i++) {
       reqs.push('GET/TRACK/' + i + '/GUID');
     }
-    wwr_req(reqs.join(';'));
+    _sendChunked(reqs);
   }
 
   // After GUIDs arrive, migrate any old-format banks (trackIndices only → add trackGuids)
@@ -531,9 +622,28 @@ var Comms = (function() {
 
   function _handleReply(results, timestamp) {
     if (!results) return;
+    var now = Date.now();
     var wasOnline = _isOnline;
-    _lastReplyTime = Date.now();
+    _lastReplyTime = now;
     _isOnline = true;
+
+    // Performance tracking — measure gaps between consecutive replies.
+    // A healthy system has replies every ~30ms. Gaps >500ms indicate stalls.
+    if (_perfEnabled) {
+      _perfReplyCount++;
+      if (_perfLastReplyAt) {
+        var gap = now - _perfLastReplyAt;
+        _perfGaps.push(gap);
+        _perfWindowGaps.push(gap);
+        if (_perfGaps.length > 200) _perfGaps.shift();
+        if (gap > 500) {
+          _perfStallCount++;
+          var replySize = results.split('\n').length;
+          console.warn('[Perf] Stall: ' + gap + 'ms gap (' + replySize + ' lines in reply)');
+        }
+      }
+      _perfLastReplyAt = now;
+    }
     if (!wasOnline) {
       for (var si = 0; si < _statusCallbacks.length; si++) {
         _statusCallbacks[si](true);
@@ -565,18 +675,41 @@ var Comms = (function() {
           requestProjectBanks(true);
           _lastBanksRequestTime = now;
           _guidMigrationDone = false;
+          // Force immediate fetch of all metadata on track count change
+          _lastGuidFetchTime = 0;
+          _lastFolderDepthFetchTime = 0;
+          _lastFolderCompactVisibleTime = 0;
+          _lastFolderCompactAllTime = 0;
         } else if (now - _lastBanksRequestTime > 5000) {
           // Periodic refresh catches project switches with same track count
           requestProjectBanks(true);
           _lastBanksRequestTime = now;
         }
-        // Always fetch GUIDs on every NTRACK poll — catches both count changes
-        // AND track reorders (same count but different index→GUID mapping).
-        // GUID responses are lightweight; _scheduleGuidRecalc only fires when
-        // a GUID actually changes, so this is cheap when nothing moved.
-        fetchAllGuids();
-        fetchAllFolderDepths();
-        if (_folderCompactPollActive) fetchAllFolderCompact();
+        // Throttle heavy fetches independently to avoid flooding the connection
+        if (now - _lastGuidFetchTime >= GUID_POLL_MS) {
+          if (_perfEnabled) console.log('[Perf] Fetching GUIDs (' + count + ' tracks, ' + Math.ceil(count / CHUNK_SIZE) + ' chunks)');
+          fetchAllGuids();
+          _lastGuidFetchTime = now;
+        }
+        if (now - _lastFolderDepthFetchTime >= FOLDER_DEPTH_POLL_MS) {
+          if (_perfEnabled) console.log('[Perf] Fetching folder depths (' + count + ' tracks, ' + Math.ceil(count / CHUNK_SIZE) + ' chunks)');
+          fetchAllFolderDepths();
+          _lastFolderDepthFetchTime = now;
+        }
+        if (_folderCompactPollActive) {
+          // Fast: visible folder tracks only (tiny request, very responsive)
+          if (now - _lastFolderCompactVisibleTime >= FOLDER_COMPACT_VISIBLE_MS) {
+            fetchVisibleFolderCompact();
+            _lastFolderCompactVisibleTime = now;
+          }
+          // Slow: all folder tracks (background sync for off-screen state)
+          if (now - _lastFolderCompactAllTime >= FOLDER_COMPACT_ALL_MS) {
+            var fcCount = Object.keys(State.get().trackFolderDepths).filter(function(k) { return State.get().trackFolderDepths[k] >= 1; }).length;
+            if (_perfEnabled) console.log('[Perf] Fetching all folder compact (' + fcCount + ' folders)');
+            fetchAllFolderCompact();
+            _lastFolderCompactAllTime = now;
+          }
+        }
         _lastTrackCount = count;
         State.update({ trackCount: count });
 
@@ -809,6 +942,38 @@ var Comms = (function() {
     } catch (e) {}
   }
 
+  function _perfReport() {
+    var gaps = _perfWindowGaps;
+    _perfWindowGaps = [];
+    if (gaps.length === 0) {
+      console.warn('[Perf] No replies in last ' + (_perfReportIntervalMs / 1000) + 's');
+      return;
+    }
+    gaps.sort(function(a, b) { return a - b; });
+    var sum = 0;
+    for (var i = 0; i < gaps.length; i++) sum += gaps[i];
+    var avg = Math.round(sum / gaps.length);
+    var maxGap = gaps[gaps.length - 1];
+    var stalls = gaps.filter(function(g) { return g > 500; }).length;
+
+    // Pressure: maxGap as % of offline timeout. >70% = warning territory.
+    var pressure = Math.round((maxGap / OFFLINE_TIMEOUT_MS) * 100);
+    var bar = '';
+    var barLen = 20;
+    var filled = Math.min(barLen, Math.round((pressure / 100) * barLen));
+    for (var b = 0; b < barLen; b++) bar += b < filled ? '\u2588' : '\u2591';
+
+    var label = pressure < 40 ? 'OK' : pressure < 70 ? 'BUSY' : pressure < 90 ? 'HIGH' : 'CRITICAL';
+    var msg = '[Perf] ' + bar + ' ' + pressure + '% (' + label + ')  avg:' + avg + 'ms  max:' + maxGap + 'ms  replies:' + gaps.length;
+    if (stalls > 0) msg += '  stalls:' + stalls;
+
+    if (pressure >= 70) {
+      console.warn(msg);
+    } else {
+      console.log(msg);
+    }
+  }
+
   return {
     init: init,
     updateTrackSubscription: updateTrackSubscription,
@@ -851,6 +1016,52 @@ var Comms = (function() {
     setFolderCompact: setFolderCompact,
     startFolderCompactPoll: startFolderCompactPoll,
     stopFolderCompactPoll: stopFolderCompactPoll,
-    fetchAllGuids: fetchAllGuids
+    fetchAllGuids: fetchAllGuids,
+
+    // Performance monitor — call Comms.perf() in browser console to enable
+    perf: function(enable) {
+      if (enable === false) {
+        _perfEnabled = false;
+        if (_perfReportTimer) { clearInterval(_perfReportTimer); _perfReportTimer = null; }
+        console.log('[Perf] Disabled');
+        return;
+      }
+      _perfEnabled = true;
+      _perfDropCount = 0;
+      _perfStallCount = 0;
+      _perfReplyCount = 0;
+      _perfGaps = [];
+      _perfWindowGaps = [];
+      _perfLastReplyAt = 0;
+      if (_perfReportTimer) clearInterval(_perfReportTimer);
+      _perfReportTimer = setInterval(_perfReport, _perfReportIntervalMs);
+      console.log('[Perf] Enabled — health report every ' + (_perfReportIntervalMs / 1000) + 's. Stalls (>500ms) logged immediately.');
+    },
+    perfStats: function() {
+      if (!_perfGaps.length) return 'No data yet. Call Comms.perf() first.';
+      var gaps = _perfGaps.slice();
+      gaps.sort(function(a, b) { return a - b; });
+      var sum = 0;
+      for (var i = 0; i < gaps.length; i++) sum += gaps[i];
+      var avg = Math.round(sum / gaps.length);
+      var p50 = gaps[Math.floor(gaps.length * 0.5)];
+      var p95 = gaps[Math.floor(gaps.length * 0.95)];
+      var p99 = gaps[Math.floor(gaps.length * 0.99)];
+      var max = gaps[gaps.length - 1];
+      var stats = {
+        trackCount: State.get().trackCount,
+        replies: _perfReplyCount,
+        drops: _perfDropCount,
+        stalls: _perfStallCount,
+        avgGapMs: avg,
+        p50Ms: p50,
+        p95Ms: p95,
+        p99Ms: p99,
+        maxGapMs: max,
+        timeoutMs: OFFLINE_TIMEOUT_MS
+      };
+      console.table(stats);
+      return stats;
+    }
   };
 })();

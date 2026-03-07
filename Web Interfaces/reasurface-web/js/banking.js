@@ -246,7 +246,7 @@ var Banking = (function() {
     return getStripCount();
   }
 
-  function _recalcVisibleSlots() {
+  function _recalcVisibleSlots(anchorToCurrentView) {
     var state = State.get();
     var slots = [];
 
@@ -254,10 +254,29 @@ var Banking = (function() {
       // Build list of visible tracks (skipping collapsed folder children)
       var visibleTracks = _getVisibleTrackList(state);
       var offset = state.sequentialBankOffset;
+
+      // When triggered by folder collapse/expand, anchor to the first
+      // currently-visible track that's still in the new visible list.
+      // This prevents the view from jumping when a remote folder collapses.
+      if (anchorToCurrentView && state.visibleSlots) {
+        for (var a = 0; a < state.visibleSlots.length; a++) {
+          var anchor = state.visibleSlots[a];
+          if (anchor !== null && anchor !== undefined) {
+            var anchorPos = visibleTracks.indexOf(anchor);
+            if (anchorPos >= 0) {
+              offset = anchorPos;
+              break;
+            }
+          }
+        }
+      }
+
       // Clamp offset and write back to state if changed
       var seqMaxOff = Math.max(0, visibleTracks.length - getStripCount());
       if (offset > seqMaxOff) {
         offset = seqMaxOff;
+      }
+      if (offset !== state.sequentialBankOffset) {
         State.update({ sequentialBankOffset: offset });
       }
       for (var i = 0; i < getStripCount(); i++) {
@@ -454,9 +473,10 @@ var Banking = (function() {
     _recalcVisibleSlots();
   }
 
-  // Expose for BankManager to call after changes
-  function recalc() {
-    _recalcVisibleSlots();
+  // Expose for external callers. Pass anchorToCurrentView=true when
+  // recalculating due to folder state changes (not user navigation).
+  function recalc(anchorToCurrentView) {
+    _recalcVisibleSlots(anchorToCurrentView);
   }
 
   return {

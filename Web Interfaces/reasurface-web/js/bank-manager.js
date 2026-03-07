@@ -1027,8 +1027,16 @@ var BankManager = (function() {
     var content = document.createElement('div');
     content.className = 'bm-general';
 
-    // 2-column grid — sections lay out in pairs
-    // Fader Count
+    // 3-column grid reads left-to-right per row, so items are interleaved
+    // to make columns read logically top-to-bottom:
+    //
+    // COL 1 (strip layout)   COL 2 (display)       COL 3 (behavior)
+    // Fader Count            Level Meters           Follow Selection
+    // Fader Touch            R/I Buttons            SoF Follow Selection
+    // Track Name             Transport              Mirror TCP Folders
+    // Track Numbers          Bottom Bar
+
+    // Row 1
     var s1 = _mkSection('Fader Count', 'Channel strips');
     s1.appendChild(_mkBtnGroup(
       [{ label: '8', value: 8 }, { label: '10', value: 10 }, { label: '12', value: 12 }, { label: '14', value: 14 }, { label: '16', value: 16 }],
@@ -1036,96 +1044,80 @@ var BankManager = (function() {
     ));
     content.appendChild(s1);
 
-    // Bottom Bar Size (Normal and Tall only — Compact removed)
-    var s2 = _mkSection('Bottom Bar Size', 'Bank bar height');
+    var s2 = _mkSection('Level Meters', 'Color on dB readout');
     s2.appendChild(_mkBtnGroup(
-      [{ label: 'Normal', value: 'normal' }, { label: 'Tall', value: 'tall' }],
-      Settings.get('bottomBarHeight'), 'bottomBarHeight'
-    ));
-    content.appendChild(s2);
-
-    // Track Name Position
-    var s3 = _mkSection('Track Name', 'Name position on strip');
-    s3.appendChild(_mkBtnGroup(
-      [{ label: 'Top', value: true }, { label: 'Bottom', value: false }],
-      Settings.get('trackNameTop'), 'trackNameTop'
-    ));
-    content.appendChild(s3);
-
-    // Record/Monitor Buttons
-    var s4 = _mkSection('R/I Buttons', 'Record arm & monitor');
-    s4.appendChild(_mkBtnGroup(
-      [{ label: 'Off', value: false }, { label: 'On', value: true }],
-      Settings.get('showRIButtons'), 'showRIButtons'
-    ));
-    content.appendChild(s4);
-
-    // Transport Bar
-    var s5 = _mkSection('Transport', 'Play/stop/record in top bar');
-    s5.appendChild(_mkBtnGroup(
-      [{ label: 'Off', value: false }, { label: 'On', value: true }],
-      Settings.get('showTransport'), 'showTransport'
-    ));
-    content.appendChild(s5);
-
-    // Level Meters
-    var s5b = _mkSection('Level Meters', 'Color on dB readout');
-    s5b.appendChild(_mkBtnGroup(
       [{ label: 'Off', value: false }, { label: 'On', value: true }],
       Settings.get('showMeters'), 'showMeters'
     ));
-    content.appendChild(s5b);
+    content.appendChild(s2);
 
-    // Follow Reaper Selection
-    var s6 = _mkSection('Follow Selection', 'React to Reaper track selection');
-    s6.appendChild(_mkBtnGroup(
+    var s3 = _mkSection('Follow Selection', 'Respond to Reaper track selection');
+    s3.appendChild(_mkBtnGroup(
       [
         { label: 'Off', value: 'off' },
         { label: 'Highlight', value: 'highlight' },
-        { label: 'H+Nav', value: 'navigate' }
+        { label: 'Navigate', value: 'navigate' }
       ],
       Settings.get('followSelection'), 'followSelection'
     ));
-    content.appendChild(s6);
+    content.appendChild(s3);
 
-    // SOF Follows Selection
-    var s7 = _mkSection('SOF Follow Sel', 'Auto-switch SOF target');
-    s7.appendChild(_mkBtnGroup(
+    // Row 2
+    var s4 = _mkSection('Fader Touch', 'Area for fader touch control');
+    s4.appendChild(_mkBtnGroup(
+      [{ label: 'Slider', value: false }, { label: 'Full Strip', value: true }],
+      Settings.get('faderTouchAnywhere'), 'faderTouchAnywhere'
+    ));
+    content.appendChild(s4);
+
+    var s5 = _mkSection('R/I Buttons', 'Record arm & input monitor');
+    s5.appendChild(_mkBtnGroup(
+      [{ label: 'Off', value: false }, { label: 'On', value: true }],
+      Settings.get('showRIButtons'), 'showRIButtons'
+    ));
+    content.appendChild(s5);
+
+    var s6 = _mkSection('SoF Follow Selection', 'Auto-switch SoF target');
+    s6.appendChild(_mkBtnGroup(
       [{ label: 'Off', value: false }, { label: 'On', value: true }],
       Settings.get('sofFollowSelection'), 'sofFollowSelection'
     ));
+    content.appendChild(s6);
+
+    // Row 3
+    var s7 = _mkSection('Track Name', 'Name position on strip');
+    s7.appendChild(_mkBtnGroup(
+      [{ label: 'Top', value: true }, { label: 'Bottom', value: false }],
+      Settings.get('trackNameTop'), 'trackNameTop'
+    ));
     content.appendChild(s7);
 
-    // Track Numbers
-    var s8a = _mkSection('Track Numbers', 'Numbers in color bar');
-    s8a.appendChild(_mkBtnGroup(
+    var s8 = _mkSection('Transport', 'Play / stop / record in top bar');
+    s8.appendChild(_mkBtnGroup(
       [{ label: 'Off', value: false }, { label: 'On', value: true }],
-      Settings.get('showTrackNumbers'), 'showTrackNumbers'
+      Settings.get('showTransport'), 'showTransport'
     ));
-    content.appendChild(s8a);
+    content.appendChild(s8);
 
-    // Mirror TCP Folders
-    var s9 = _mkSection('Mirror TCP Folders', 'Sync folder collapse with Reaper TCP');
+    var s9 = _mkSection('Mirror TCP Folders', 'Sync folder collapse / expand with Reaper TCP');
     s9.appendChild(_mkBtnGroup(
       [{ label: 'Off', value: false }, { label: 'On', value: true }],
       Settings.get('mirrorTcpFolders'), 'mirrorTcpFolders'
     ));
     content.appendChild(s9);
 
-    // Dark Mode — hidden from UI for now; setting + CSS class still wired up in app.js
-    // To re-enable, uncomment the block below:
-    // var s10 = _mkSection('Dark Mode', 'Lower contrast for dim lighting');
-    // s10.appendChild(_mkBtnGroup(
-    //   [{ label: 'Off', value: false }, { label: 'On', value: true }],
-    //   Settings.get('darkMode'), 'darkMode'
-    // ));
-    // content.appendChild(s10);
+    // Row 4
+    var s10 = _mkSection('Track Numbers', 'Show in color bar');
+    s10.appendChild(_mkBtnGroup(
+      [{ label: 'Off', value: false }, { label: 'On', value: true }],
+      Settings.get('showTrackNumbers'), 'showTrackNumbers'
+    ));
+    content.appendChild(s10);
 
-    // Touch Anywhere Fader
-    var s11 = _mkSection('Fader Touch', 'Drag anywhere on strip to move fader');
+    var s11 = _mkSection('Bottom Bar', 'Bank bar height');
     s11.appendChild(_mkBtnGroup(
-      [{ label: 'Cap Only', value: false }, { label: 'Anywhere', value: true }],
-      Settings.get('faderTouchAnywhere'), 'faderTouchAnywhere'
+      [{ label: 'Normal', value: 'normal' }, { label: 'Tall', value: 'tall' }],
+      Settings.get('bottomBarHeight'), 'bottomBarHeight'
     ));
     content.appendChild(s11);
 

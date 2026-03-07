@@ -147,13 +147,13 @@
 }
 
 .bm-bank-item__delete {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: none;
   border-radius: 3px;
   background: transparent;
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;

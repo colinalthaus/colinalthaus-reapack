@@ -705,7 +705,7 @@ var ChannelStrip = (function() {
         var isNowCollapsed = bank && bank.collapsedFolders && bank.collapsedFolders[trackIndex];
         Comms.setFolderCompact(trackIndex, isNowCollapsed ? 2 : 0);
       }
-      Banking.recalc();
+      Banking.recalc(true);
       return;
     }
 
@@ -719,30 +719,7 @@ var ChannelStrip = (function() {
       Comms.setFolderCompact(trackIndex, newCompact);
     }
 
-    // When expanding in sequential mode, keep folder at its screen position
-    if (wasCollapsed) {
-      var folderTree = Utils.buildFolderTree(state.trackCount, state.trackFolderDepths);
-      var visible = [];
-      for (var i = 1; i <= state.trackCount; i++) {
-        var parents = folderTree.parentMap[i];
-        var hidden = false;
-        if (parents) {
-          for (var p = 0; p < parents.length; p++) {
-            if (State.isFolderCollapsed(parents[p])) { hidden = true; break; }
-          }
-        }
-        if (!hidden) visible.push(i);
-      }
-      var folderVisIdx = visible.indexOf(trackIndex);
-      if (folderVisIdx >= 0) {
-        var newOffset = Math.max(0, folderVisIdx - slotIndex);
-        var maxOffset = Math.max(0, visible.length - Banking.getStripCount());
-        newOffset = Math.min(newOffset, maxOffset);
-        State.update({ sequentialBankOffset: newOffset });
-      }
-    }
-
-    Banking.recalc();
+    Banking.recalc(true);
   }
 
   function _findBank(state, bankId) {

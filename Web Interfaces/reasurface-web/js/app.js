@@ -152,7 +152,7 @@
           }
         }
         if (tcpChanged) {
-          Banking.recalc();
+          Banking.recalc(true);
         }
       }
 
