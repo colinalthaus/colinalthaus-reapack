@@ -599,6 +599,17 @@
     // just update the scroll thumb position in-place
     if (_scrollDragActive) {
       _updateScrollThumb(state);
+      // Update nav button disabled states without full DOM rebuild
+      var navBtns = _bankButtonsBar.querySelectorAll('.bank-buttons-bar__nav-btn');
+      if (navBtns.length === 4) {
+        // Normal mode: bankLeft, nudgeLeft, nudgeRight, bankRight
+        var canLeft = Banking.canBankLeft();
+        var canRight = Banking.canBankRight();
+        navBtns[0].disabled = !canLeft;
+        navBtns[1].disabled = !canLeft;
+        navBtns[2].disabled = !canRight;
+        navBtns[3].disabled = !canRight;
+      }
       return;
     }
     _bankButtonsBar.innerHTML = '';

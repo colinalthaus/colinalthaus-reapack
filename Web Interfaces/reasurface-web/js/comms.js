@@ -66,6 +66,7 @@ var Comms = (function() {
   var _lastFolderCompactVisibleTime = 0;
   var _lastFolderCompactAllTime = 0;
   var _chunkTimers = [];                  // active chunk setTimeout IDs (cancelled on offline)
+  var _bootstrapDone = false;              // true after first folder depth+compact cycle completes
 
   // --- Performance monitor ---
   var _perfEnabled = false;
@@ -680,11 +681,24 @@ var Comms = (function() {
           _lastFolderDepthFetchTime = 0;
           _lastFolderCompactVisibleTime = 0;
           _lastFolderCompactAllTime = 0;
+          _bootstrapDone = false;
         } else if (now - _lastBanksRequestTime > 5000) {
           // Periodic refresh catches project switches with same track count
           requestProjectBanks(true);
           _lastBanksRequestTime = now;
         }
+        // Bootstrap: fast non-chunked fetch of folder depths + compact for early tracks
+        // so the initial view settles immediately instead of jumping 3-4s after load
+        if (!_bootstrapDone && _folderCompactPollActive) {
+          _bootstrapDone = true;
+          var bootCount = Math.min(count, 36); // 3x max strip count — covers visible range
+          var bootReqs = [];
+          for (var b = 1; b <= bootCount; b++) {
+            bootReqs.push('GET/TRACK/' + b + '/I_FOLDERDEPTH');
+          }
+          wwr_req(bootReqs.join(';'));
+        }
+
         // Throttle heavy fetches independently to avoid flooding the connection
         if (now - _lastGuidFetchTime >= GUID_POLL_MS) {
           if (_perfEnabled) console.log('[Perf] Fetching GUIDs (' + count + ' tracks, ' + Math.ceil(count / CHUNK_SIZE) + ' chunks)');
@@ -789,6 +803,11 @@ var Comms = (function() {
           var fdTrackIdx = parseInt(fdMatch[1]);
           var fdValue = parseFloat(tok[1]);
           State.updateTrackFolderDepth(fdTrackIdx, fdValue);
+          // Bootstrap: immediately fetch compact state for newly-discovered folders
+          // so the initial view doesn't jump seconds later
+          if (fdValue >= 1 && _folderCompactPollActive && fdTrackIdx <= 36) {
+            wwr_req('GET/TRACK/' + fdTrackIdx + '/I_FOLDERCOMPACT');
+          }
         }
 
       } else if (cmd.indexOf('GET/TRACK/') === 0 && cmd.indexOf('/I_FOLDERCOMPACT') > 0) {

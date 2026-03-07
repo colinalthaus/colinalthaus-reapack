@@ -20,6 +20,15 @@ var SOF = (function() {
     _savedBankOffset = state.sequentialBankOffset;
     _savedCustomBankId = state.currentCustomBankId;
 
+    // Snapshot Reaper's current selection so followSelection() ignores it.
+    // This lets the tapped track stick until the user changes selection in Reaper.
+    for (var ti in state.tracks) {
+      if (state.tracks.hasOwnProperty(ti) && (state.tracks[ti].flags & Utils.FLAGS.SELECTED)) {
+        _lastSelectedTrack = parseInt(ti);
+        break;
+      }
+    }
+
     State.update({
       sofActive: true,
       sofTrackIndex: trackIndex,
