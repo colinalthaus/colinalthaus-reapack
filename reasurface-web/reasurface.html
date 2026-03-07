@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#191919">
+  <meta name="app-id" content="reasurface">
+  <meta name="apple-mobile-web-app-title" content="ReaSurface">
+  <title>ReaSurface</title>
+  <script>
+    // Reset any existing zoom and prevent future pinch-to-zoom
+    (function() {
+      var m = document.querySelector('meta[name=viewport]');
+      if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+    })();
+    document.addEventListener('gesturestart',  function(e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('gesturechange', function(e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('gestureend',    function(e) { e.preventDefault(); }, { passive: false });
+    // Prevent double-tap zoom on iOS
+    document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+  </script>
+
+  <link rel="stylesheet" href="css/variables.css?v=20">
+  <link rel="stylesheet" href="css/layout.css?v=20">
+  <link rel="stylesheet" href="css/channel-strip.css?v=20">
+  <link rel="stylesheet" href="css/controls.css?v=20">
+  <link rel="stylesheet" href="css/bank-manager.css?v=20">
+</head>
+<body>
+  <div id="app" class="app-container"></div>
+
+  <!-- Portrait orientation warning (CSS-only, hidden in landscape) -->
+  <div class="orientation-warning">
+    <div class="orientation-warning__icon">&#8635;</div>
+    <div class="orientation-warning__text">Rotate to landscape</div>
+  </div>
+
+  <script src="js/main.js?v=20"></script>
+  <script src="js/utils.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/state.js?v=20"></script>
+  <script src="js/comms.js?v=20"></script>
+  <script src="js/fader.js?v=20"></script>
+  <script src="js/pan.js?v=20"></script>
+  <script src="js/banking.js?v=20"></script>
+  <script src="js/sof.js?v=20"></script>
+  <script src="js/bank-manager.js?v=20"></script>
+  <script src="js/channel-strip.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
+</body>
+</html>

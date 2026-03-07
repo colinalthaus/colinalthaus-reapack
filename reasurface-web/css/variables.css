@@ -1,0 +1,100 @@
+:root {
+  /* Backgrounds — near-black, Avid Control inspired */
+  --bg-primary: #191919;
+  --bg-secondary: #1f1f1f;
+  --bg-tertiary: #272727;
+  --bg-elevated: #2d2d2d;
+  --bg-overlay: rgba(0, 0, 0, 0.88);
+
+  /* Borders */
+  --border-color: #383838;
+  --border-subtle: #2e2e2e;
+
+  /* Text */
+  --text-primary: #ebebeb;
+  --text-secondary: #a0a0a0;
+  --text-dim: #666666;
+  --text-bright: #ffffff;
+
+  /* Solo — gold/yellow */
+  --color-solo-active: #ffd025;
+  --color-solo-active-text: #1a1400;
+  --color-solo-inactive: #2a2515;
+
+  /* Mute — red */
+  --color-mute-active: #e55b57;
+  --color-mute-active-text: #ffffff;
+  --color-mute-inactive: #2a1818;
+
+  /* Accent — orange */
+  --color-accent: #e67e22;
+  --color-accent-dim: rgba(230, 126, 34, 0.2);
+
+  /* Fader */
+  --color-fader-track: #0c0c0c;
+  --color-fader-track-border: #3a3a3a;
+  --color-fader-thumb: #909090;
+  --color-fader-thumb-active: #c0c0c0;
+  --color-fader-thumb-border: #686868;
+
+  /* Automation modes */
+  --color-auto-trim: #787878;
+  --color-auto-read: #2ecc71;
+  --color-auto-touch: #e67e22;
+  --color-auto-write: #e74c3c;
+  --color-auto-latch: #9b59b6;
+  --color-auto-none: #a0a0a0;
+  --color-auto-bypass: #e74c3c;
+
+  /* Pan */
+  --color-pan-track: #2a2a2a;
+  --color-pan-thumb: #707070;
+  --color-pan-center: #3a3a3a;
+
+  /* Bank bar */
+  --color-bank-btn: #323232;
+  --color-bank-btn-hover: #424242;
+  --color-bank-btn-text: #a0a0a0;
+
+  /* Layout (Phase 12: taller toolbar) */
+  --bank-bar-height: 52px;
+  --custom-bar-height: 48px;
+  --strip-count: 10;
+  --strip-gap: 1px;
+
+  /* Pan knob */
+  --color-pan-knob-track: #252525;
+  --color-pan-knob-fill: #e67e22;
+  --color-pan-knob-dot: #d8d8d8;
+
+  /* Typography */
+  --font-main: -apple-system, 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Courier New', monospace;
+
+  /* Safe areas (iOS) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Dark Mode — lower contrast for dimly lit environments */
+.dark-mode {
+  --border-color: #2e2e2e;
+  --border-subtle: #252525;
+  --text-primary: #d0d0d0;
+  --text-secondary: #808080;
+  --text-dim: #4a4a4a;
+  --color-fader-track-border: #2a2a2a;
+  --color-fader-thumb: #707070;
+  --color-fader-thumb-active: #a0a0a0;
+  --color-fader-thumb-border: #505050;
+  --color-bank-btn: #2a2a2a;
+  --color-bank-btn-hover: #3a3a3a;
+  --color-bank-btn-text: #808080;
+  --color-pan-knob-dot: #c0c0c0;
+  --color-solo-active: #f5c518;
+  --color-mute-active: #d9534f;
+  --color-auto-trim: #606060;
+  --color-auto-none: #888888;
+}

@@ -1,0 +1,12 @@
+@description ReaSurface - iPad-optimized fader controller for REAPER
+@version 0.1.0beta1
+@author Colin Althaus
+@about
+  ReaSurface is an iPad-optimized mixing surface for REAPER.
+  Use with ReaSurface Connect (iPad app) or any web browser.
+@provides
+  [webinterface] reasurface.html
+  [webinterface] reasurface-web/reasurface.html
+  [webinterface] reasurface-web/css/*.css
+  [webinterface] reasurface-web/js/*.js
+  [webinterface] reasurface-web/graphics/fader.svg

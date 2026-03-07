@@ -1,0 +1,646 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Three-row grid: top bar / strip content / bank buttons bar */
+.app-container {
+  display: grid;
+  grid-template-rows: var(--bank-bar-height) 1fr var(--custom-bar-height);
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ===== Main Bank Bar (row 1) ===== */
+
+.bank-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  height: var(--bank-bar-height);
+  min-height: var(--bank-bar-height);
+}
+
+.bank-bar__nav-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Phase 12: Bigger nav buttons */
+.bank-bar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 42px;
+  border: none;
+  border-radius: 5px;
+  background: var(--color-bank-btn);
+  color: var(--color-bank-btn-text);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+
+.bank-bar__btn:active {
+  background: var(--color-bank-btn-hover);
+}
+
+.bank-bar__btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.bank-bar__label {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+  position: relative;
+}
+
+/* Transport controls group */
+.bank-bar__transport {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.bank-bar__transport-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 38px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.1s;
+}
+
+.bank-bar__transport-btn--play {
+  width: 60px;
+}
+
+.bank-bar__transport-btn.active {
+  color: var(--text-bright);
+}
+
+.bank-bar__transport-btn--play.active {
+  background: rgba(46, 204, 113, 0.15);
+  border-color: rgba(46, 204, 113, 0.4);
+  color: #2ecc71;
+}
+
+.bank-bar__pause-bar {
+  display: inline-block;
+  width: 3px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 1px;
+  margin: 0 1.5px;
+}
+
+.bank-bar__transport-btn--pause.active {
+  background: rgba(245, 197, 24, 0.15);
+  border-color: rgba(245, 197, 24, 0.4);
+  color: #f5c518;
+}
+
+.bank-bar__transport-btn--rec.active {
+  background: rgba(231, 76, 60, 0.2);
+  border-color: rgba(231, 76, 60, 0.5);
+  color: #e74c3c;
+}
+
+.bank-bar__transport-btn:active {
+  background: var(--bg-tertiary);
+}
+
+/* Phase 8: Fine mode toggle */
+.bank-bar__fine-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+
+  transition: all 0.15s;
+}
+
+.bank-bar__fine-btn.active {
+  background: #2a3a20;
+  color: #7ec850;
+  border-color: #4a7030;
+}
+
+.bank-bar__mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+
+  transition: all 0.15s;
+}
+
+.bank-bar__mode-btn.active {
+  background: var(--color-accent);
+  color: var(--text-bright);
+  border-color: var(--color-accent);
+}
+
+.bank-bar__gear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+
+}
+
+.bank-bar__gear-btn:active {
+  color: var(--text-primary);
+}
+
+/* Connection status dot */
+.bank-bar__status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #e74c3c;
+  transition: background-color 0.3s;
+}
+
+.bank-bar__status-dot.online {
+  background: #2ecc71;
+}
+
+.bank-bar__status-dot.offline {
+  background: #e74c3c;
+}
+
+/* Global auto mode button (top bar) — two-line: icon + mode label */
+.bank-bar__auto-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  gap: 1px;
+}
+
+.bank-bar__auto-icon {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.bank-bar__auto-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.bank-bar__auto-btn:active {
+  background: var(--bg-tertiary);
+}
+
+/* Mute lock button */
+.bank-bar__mute-lock-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.bank-bar__mute-lock-btn.active {
+  background: rgba(217, 83, 79, 0.2);
+  color: #d9534f;
+  border-color: rgba(217, 83, 79, 0.5);
+}
+
+/* Edit bank button — shown when custom bank is active */
+.bank-bar__edit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.bank-bar__edit-btn:active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* Solo clear button — uses visibility:hidden (not display:none) to avoid layout shift */
+.bank-bar__solo-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(245, 197, 24, 0.4);
+  border-radius: 4px;
+  background: rgba(245, 197, 24, 0.15);
+  color: #f5c518;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+/* ===== Custom Banks Bar (row 2, Phase 11) ===== */
+
+.bank-buttons-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  height: var(--custom-bar-height);
+  min-height: var(--custom-bar-height);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  overflow: visible;
+  position: relative;
+}
+
+/* Scroll position indicator — thin track at top of bank bar */
+.bank-scroll-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bank-scroll-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--color-accent);
+  opacity: 0.5;
+  border-radius: 1.5px;
+  /* No transition — instant tracking during drag */
+}
+
+.bank-buttons-bar__nav-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 0 6px;
+}
+
+.bank-buttons-bar__scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 4px;
+  touch-action: pan-x;
+}
+
+.bank-buttons-bar__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.bank-buttons-bar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 80px;
+  height: calc(var(--custom-bar-height) - 12px);
+  padding: 0 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.bank-buttons-bar__btn.active {
+  background: var(--color-accent);
+  color: var(--text-bright);
+  border-color: var(--color-accent);
+}
+
+.bank-buttons-bar__btn:active {
+  background: var(--bg-tertiary);
+}
+
+.bank-buttons-bar__btn.dragging {
+  opacity: 0.3;
+}
+
+.bank-buttons-bar__btn.drag-over {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* Sequential mode button — left end of bank buttons bar */
+.bank-buttons-bar__seq-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 56px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.bank-buttons-bar__seq-btn.active {
+  background: var(--color-accent);
+  color: var(--text-bright);
+  border-color: var(--color-accent);
+}
+
+.bank-buttons-bar__seq-btn:active {
+  background: var(--bg-tertiary);
+}
+
+.bank-buttons-bar__add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: calc(var(--custom-bar-height) - 12px);
+  border: 1px dashed var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 20px;
+  font-weight: 400;
+  cursor: pointer;
+  touch-action: manipulation;
+  margin-left: 2px;
+}
+
+.bank-buttons-bar__add-btn:active {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+
+/* Nav buttons in bottom bar */
+.bank-buttons-bar__nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: calc(var(--custom-bar-height) - 12px);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--color-bank-btn);
+  color: var(--color-bank-btn-text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.1s;
+}
+
+.bank-buttons-bar__nav-btn:active {
+  background: var(--color-bank-btn-hover);
+}
+
+.bank-buttons-bar__nav-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ===== Channel Strip Container (row 3) ===== */
+
+.channel-strip-container {
+  display: grid;
+  grid-template-columns: repeat(var(--strip-count), 1fr);
+  gap: var(--strip-gap);
+  background: var(--border-color);
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Scroll touch zone — overlays top of bank bar, extends above into strip area */
+.scroll-touch-zone {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.scroll-touch-zone:active {
+  cursor: grabbing;
+}
+
+/* ===== Bank Dropdown ===== */
+
+.bank-dropdown {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--bank-bar-height) + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  z-index: 50;
+  padding: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bank-dropdown__item {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+
+  transition: background-color 0.1s;
+}
+
+.bank-dropdown__item:active {
+  background: var(--bg-tertiary);
+}
+
+.bank-dropdown__item.active {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.bank-dropdown__divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 4px 8px;
+}
+
+/* ===== Portrait Orientation Warning ===== */
+
+.orientation-warning {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  background: var(--bg-primary);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.orientation-warning__icon {
+  font-size: 48px;
+  color: var(--text-dim);
+}
+
+.orientation-warning__text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+}
+
+@media (orientation: portrait) {
+  .orientation-warning {
+    display: flex;
+  }
+  .app-container {
+    display: none;
+  }
+}

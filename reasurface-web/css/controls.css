@@ -1,0 +1,192 @@
+/* ===== Automation Badge ===== */
+
+.auto-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 12px;
+  min-width: 52px;
+  border-radius: 3px;
+  text-align: center;
+  cursor: pointer;
+
+  background: var(--bg-tertiary);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.auto-badge:active {
+  background: var(--bg-elevated);
+}
+
+.auto-badge.auto--trim  { color: var(--color-auto-trim); }
+.auto-badge.auto--read  { color: var(--color-auto-read); }
+.auto-badge.auto--touch { color: var(--color-auto-touch); }
+.auto-badge.auto--write { color: var(--color-auto-write); }
+.auto-badge.auto--latch { color: var(--color-auto-latch); }
+.auto-badge.auto--none    { color: var(--color-auto-none); }
+.auto-badge.auto--bypass  { color: var(--color-auto-bypass); }
+
+/* Global override indicator on per-track badges */
+.auto-badge.auto-badge--override {
+  border: 1px solid currentColor;
+  opacity: 0.85;
+}
+
+
+/* ===== Phase 6: Automation Mode Dropdown ===== */
+
+.auto-dropdown {
+  position: fixed;
+  z-index: 60;
+  min-width: 100px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+  padding: 4px;
+
+}
+
+.auto-dropdown__item {
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: background-color 0.08s;
+}
+
+.auto-dropdown__item:active {
+  background: var(--bg-secondary);
+}
+
+/* Mode-specific item colors */
+.auto-dropdown__item[data-mode="auto--trim"]  { color: var(--color-auto-trim); }
+.auto-dropdown__item[data-mode="auto--read"]  { color: var(--color-auto-read); }
+.auto-dropdown__item[data-mode="auto--touch"] { color: var(--color-auto-touch); }
+.auto-dropdown__item[data-mode="auto--write"] { color: var(--color-auto-write); }
+.auto-dropdown__item[data-mode="auto--latch"]  { color: var(--color-auto-latch); }
+.auto-dropdown__item[data-mode="auto--none"]   { color: var(--color-auto-none); }
+.auto-dropdown__item[data-mode="auto--bypass"] { color: var(--color-auto-bypass); }
+
+
+/* ===== Phase 4: SSL-Style Fader ===== */
+
+.fader {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* Fader track — taller and slightly wider */
+.fader__track {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 5px;
+  transform: translateX(-50%);
+  background: var(--color-fader-track);
+  border: 1px solid var(--color-fader-track-border);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Unity gain (0dB) tick mark */
+.fader__unity-tick {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: var(--text-dim);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Fader cap — SVG image with translucent overlay */
+.fader__thumb {
+  position: absolute;
+  left: 50%;
+  width: 40px;
+  margin-left: -20px;
+  height: 80px;
+  border-radius: 5px;
+  pointer-events: none;
+  will-change: top;
+  background-image: url('../graphics/fader.svg');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.86;
+  overflow: hidden;
+  filter: brightness(1.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.60);
+  transition: box-shadow 0.15s ease-out, filter 0.15s ease-out;
+}
+
+.fader__thumb.active {
+  filter: brightness(1.25);
+  transition: box-shadow 0.1s ease-out, filter 0.1s ease-out;
+  box-shadow: 0 0 22px 8px rgba(230, 126, 34, 0.16),
+              0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+
+/* ===== Phase 7: Rotary Pan Knob ===== */
+
+.pan-knob-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.pan-knob__value {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  text-align: center;
+  letter-spacing: -0.2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+
+/* ===== Solo / Mute Buttons ===== */
+
+.channel-strip__solo-btn {
+  background: var(--color-solo-inactive);
+  color: var(--text-dim);
+  border-top: none;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: none;
+  border-left: none;
+}
+
+.channel-strip__solo-btn.active {
+  background: var(--color-solo-active);
+  color: var(--color-solo-active-text);
+}
+
+.channel-strip__mute-btn {
+  background: var(--color-mute-inactive);
+  color: var(--text-dim);
+  border: none;
+}
+
+.channel-strip__mute-btn.active {
+  background: var(--color-mute-active);
+  color: var(--color-mute-active-text);
+}

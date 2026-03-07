@@ -1,0 +1,372 @@
+/* Channel Strip — vertical flexbox column */
+/* Phase 3: New order (top→bottom): auto → pan → S|M → fader → dB → name → color-bar */
+
+.channel-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg-primary);
+  height: 100%;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+
+.channel-strip.empty {
+  opacity: 1;
+}
+
+.channel-strip.empty .channel-strip__auto-badge,
+.channel-strip.empty .channel-strip__pan-area,
+.channel-strip.empty .channel-strip__ri-buttons,
+.channel-strip.empty .channel-strip__buttons,
+.channel-strip.empty .channel-strip__db-readout,
+.channel-strip.empty .channel-strip__fader-area,
+.channel-strip.empty .channel-strip__name,
+.channel-strip.empty .channel-strip__color-bar,
+.channel-strip.empty .channel-strip__color-bar-top {
+  visibility: hidden;
+}
+
+/* Follow-selection highlight — outline renders above child content (unlike inset box-shadow) */
+.channel-strip--selected {
+  outline: 1px solid rgba(255, 255, 255, 0.2);
+  outline-offset: -1px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.channel-strip--touched {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* 1. Automation mode badge (top) */
+.channel-strip__auto-badge {
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+/* 2. Pan area — rotary knob + value label */
+.channel-strip__pan-area {
+  width: 100%;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 4px;
+}
+
+/* 3. Solo / Mute button row (horizontal) */
+.channel-strip__buttons {
+  display: flex;
+  flex-direction: row;  /* Phase 3: side by side */
+  width: 100%;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.channel-strip__solo-btn,
+.channel-strip__mute-btn {
+  flex: 1;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border: none;
+  cursor: pointer;
+
+  transition: background-color 0.08s, color 0.08s;
+}
+
+/* 4. Fader area — fills remaining space */
+.channel-strip__fader-area {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  min-height: 0;
+}
+
+/* Phase 5: Track color overlay behind fader */
+.channel-strip__fader-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* 5. dB readout — doubles as stereo level meter indicator */
+.channel-strip__db-readout {
+  height: 18px;
+  line-height: 18px;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  text-align: center;
+  flex-shrink: 0;
+  letter-spacing: -0.3px;
+  width: 100%;
+  border-radius: 1px;
+  transition: color 0.4s ease-out;
+  background: transparent;
+  /* Subtle pulse animation — speed controlled by --meter-pulse-speed CSS var */
+  animation: meter-pulse var(--meter-pulse-speed, 0s) ease-in-out infinite;
+}
+
+@keyframes meter-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: var(--meter-pulse-dim, 1); }
+}
+
+/* 6. Track name */
+.channel-strip__name {
+  width: 100%;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 3px;
+  flex-shrink: 0;
+  letter-spacing: 0.1px;
+}
+
+/* 7. Color bar (very bottom) — info bar with track number + folder triangle */
+.channel-strip__color-bar {
+  width: 100%;
+  height: 20px;
+  flex-shrink: 0;
+  background: #454545;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.channel-strip__color-bar-num {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 1;
+  letter-spacing: -0.3px;
+}
+
+/* Folder triangle — absolutely positioned so it doesn't shift the track number */
+.channel-strip__folder-tri {
+  position: absolute;
+  left: 0;
+  top: -10px;
+  bottom: 0;
+  width: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 1;
+}
+.channel-strip__folder-tri:active {
+  color: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 2px;
+}
+
+/* Bracket shapes for folder boundaries */
+.color-bar--folder-start {
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.color-bar--folder-end {
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+/* R/I button row (record arm / monitor — optional) */
+.channel-strip__ri-buttons {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.channel-strip__rec-btn,
+.channel-strip__mon-btn {
+  flex: 1;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border: none;
+  cursor: pointer;
+  background: var(--bg-tertiary);
+  color: var(--text-dim);
+  transition: background-color 0.08s, color 0.08s;
+}
+
+.channel-strip__rec-btn.active {
+  background: rgba(231, 76, 60, 0.25);
+  color: #e74c3c;
+}
+
+.channel-strip__mon-btn.active {
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+}
+
+.channel-strip__mon-btn.active.auto {
+  background: rgba(245, 197, 24, 0.2);
+  color: #f5c518;
+}
+
+/* Track name top position variant */
+.channel-strip--name-top .channel-strip__name {
+  order: -1;
+}
+
+/* Top color bar — mirrors the bottom color bar, only shown when name is at top */
+.channel-strip__color-bar-top {
+  width: 100%;
+  height: 20px;
+  flex-shrink: 0;
+  background: #454545;
+  display: none;
+  order: -2;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.channel-strip--name-top .channel-strip__color-bar-top {
+  display: flex;
+}
+
+/* Hide the bottom color bar when name is at top (replaced by the top bar) */
+.channel-strip--name-top .channel-strip__color-bar {
+  display: none;
+}
+
+/* ── Sends on Fader (SOF) ── */
+
+/* SOF badge — matches auto-badge style, sits below it above the pan knob */
+.channel-strip__sof-badge {
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sof-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  min-width: 52px;
+  border-radius: 3px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-dim);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.sof-badge:active {
+  background: var(--bg-elevated);
+}
+
+/* Hide SOF badge on empty strips */
+.channel-strip.empty .channel-strip__sof-badge {
+  visibility: hidden;
+}
+
+/* SOF badge — orange hint when track has sends (no transition for instant feedback) */
+.sof-badge--has-sends {
+  color: rgba(230, 126, 34, 0.5);
+  border-color: rgba(230, 126, 34, 0.3);
+  transition: none;
+}
+
+/* SOF badge active state — orange text + gentle orange border flash */
+.sof-badge--active {
+  color: #e67e22;
+  border-color: #e67e22;
+  animation: sof-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes sof-pulse {
+  0%, 100% { color: #e67e22; border-color: #e67e22; }
+  50% { color: rgba(230, 126, 34, 0.4); border-color: rgba(230, 126, 34, 0.25); }
+}
+
+/* SOF source track — subtle orange inset glow */
+.channel-strip--sof-source {
+  box-shadow: inset 0 0 0 1px rgba(230, 126, 34, 0.3);
+}
+
+/* Send strip modifications */
+.channel-strip--send .channel-strip__sof-badge {
+  display: none;
+}
+
+.channel-strip--send .channel-strip__auto-badge {
+  visibility: hidden;
+}
+
+.channel-strip--send .channel-strip__ri-buttons {
+  display: none !important;
+}
+
+.channel-strip--send .channel-strip__solo-btn {
+  display: none;
+}
+
+.channel-strip--send .channel-strip__mute-btn {
+  flex: 1;
+  width: 100%;
+}
+
+/* EXIT SOF button in bottom bar */
+.bank-buttons-bar__btn--exit-sof {
+  color: #e67e22;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Large screen (13" iPad Pro) — extend top sections to reduce fader throw */
+@media (min-height: 900px) {
+  .channel-strip__auto-badge { height: 38px; }
+  .channel-strip__sof-badge { height: 38px; }
+  .channel-strip__pan-area { height: 68px; }
+  .channel-strip__buttons { height: 40px; }
+  .channel-strip__solo-btn,
+  .channel-strip__mute-btn { height: 40px; }
+  .channel-strip__ri-buttons { height: 40px; }
+  .channel-strip__rec-btn,
+  .channel-strip__mon-btn { height: 40px; }
+  .channel-strip__db-readout { height: 22px; line-height: 22px; }
+  .channel-strip__name { height: 34px; line-height: 34px; }
+  .channel-strip__color-bar { height: 24px; }
+  .channel-strip__color-bar-top { height: 24px; }
+}
