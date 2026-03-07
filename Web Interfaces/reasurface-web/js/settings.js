@@ -58,6 +58,8 @@ var Settings = (function() {
     } catch (e) {
       // Ignore corrupt data
     }
+    // Sync loaded settings to native bridge so they persist across WiFi/USB origins
+    _persist();
   })();
 
   function get(key) {
