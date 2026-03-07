@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="Colin Althaus">
   <category name="Web Interfaces">
-    <reapack name="ReaSurface" type="webinterface" desc="ReaSurface - iPad-optimized fader controller for REAPER">
+    <reapack name="ReaSurface" type="webinterface" desc="ReaSurface">
       <metadata>
         <description><![CDATA[ReaSurface is an iPad-optimized mixing surface for REAPER.
 Use with ReaSurface Connect (iPad app) or any web browser.]]></description>
