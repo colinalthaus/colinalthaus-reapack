@@ -251,6 +251,9 @@
         _statusDot.classList.toggle('offline', !online);
         _statusDot.title = online ? 'Connected' : 'Offline';
       }
+      if (_stripContainer) {
+        _stripContainer.classList.toggle('disconnected', !online);
+      }
     });
 
     // Start transport poll if setting is on

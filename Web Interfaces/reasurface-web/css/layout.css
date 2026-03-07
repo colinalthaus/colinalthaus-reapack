@@ -544,6 +544,12 @@ html, body {
   background: var(--border-color);
   height: 100%;
   overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+
+.channel-strip-container.disconnected {
+  opacity: 0.25;
+  pointer-events: none;
 }
 
 /* Scroll touch zone — overlays top of bank bar, extends above into strip area */
