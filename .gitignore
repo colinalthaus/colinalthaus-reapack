@@ -1,1 +1,22 @@
 .DS_Store
+
+# Audio and DAW sessions never go to GitHub (generated test signals are OK if force-added)
+*.wav
+*.aif
+*.aiff
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.ptx
+*.ptf
+*.rpp
+*.RPP
+*.rpp-bak
+*.als
+*.logicx/
+*.cpr
+pt tests/
+
+# Local environments, builds and secrets
+.env
